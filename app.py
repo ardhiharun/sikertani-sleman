@@ -5,6 +5,14 @@ import plotly.express as px
 import plotly.graph_objects as go
 import openpyxl
 import os
+import io
+
+# Cek apakah library PyGithub tersedia untuk auto-sync ke GitHub
+try:
+    from github import Github
+    HAS_PYGITHUB = True
+except ImportError:
+    HAS_PYGITHUB = False
 
 st.set_page_config(
     page_title="SIKERTANI - Sistem Informasi Peringatan Dini Kekeringan Pertanian Berbasis Iklim",
@@ -28,6 +36,34 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 EXCEL_PATH = 'MASTER_EWS_SLEMAN.xlsx'
+REPO_NAME = 'ardhiharun/sikertani-sleman'
+BRANCH_NAME = 'main'
+
+def sync_excel_to_github(file_path, commit_message):
+    """Mengunggah file Excel terbaru langsung ke GitHub secara otomatis jika token tersedia."""
+    if not HAS_PYGITHUB:
+        return False, "Library PyGithub belum terpasang di requirements.txt."
+    if "GITHUB_TOKEN" not in st.secrets:
+        return False, "GITHUB_TOKEN belum diatur di Streamlit Secrets."
+    try:
+        token = st.secrets["GITHUB_TOKEN"]
+        g = Github(token)
+        repo = g.get_repo(REPO_NAME)
+        
+        with open(file_path, "rb") as f:
+            konten_baru = f.read()
+            
+        file_lama = repo.get_contents(file_path, ref=BRANCH_NAME)
+        repo.update_file(
+            path=file_path,
+            message=commit_message,
+            content=konten_baru,
+            sha=file_lama.sha,
+            branch=BRANCH_NAME
+        )
+        return True, "Database MASTER_EWS_SLEMAN.xlsx otomatis ter-update permanen di GitHub!"
+    except Exception as err:
+        return False, f"Gagal sinkronisasi ke GitHub: {err}"
 
 @st.cache_data(ttl=1)
 def load_master_data():
@@ -435,19 +471,37 @@ try:
                         df_current.to_excel(writer, sheet_name='MASTER_EWS_SLEMAN', index=False)
 
                     st.cache_data.clear()
-
                     st.balloons()
-                    st.success(f"🎉 Selesai! Data hujan harian massal untuk 17 Kapanewon periode **Bulan {imp_bulan}/{imp_tahun}** berhasil diproses dan disimpan permanen!")
+                    st.success(f"🎉 Selesai! Data hujan harian massal untuk 17 Kapanewon periode **Bulan {imp_bulan}/{imp_tahun}** berhasil diproses!")
+
+                    # Otomatis kirim perubahan ke GitHub jika token sudah disetting
+                    with st.spinner("Menyinkronkan database ke GitHub..."):
+                        sukses_gh, pesan_gh = sync_excel_to_github(
+                            EXCEL_PATH, 
+                            f"Update data hujan Bulan {imp_bulan}/{imp_tahun} via Web SIKERTANI"
+                        )
+                    if sukses_gh:
+                        st.info(f"☁️ {pesan_gh}")
+                    else:
+                        st.warning(f"ℹ️ Catatan Sinkronisasi: {pesan_gh}. Silakan unduh file Master di bawah jika ingin mengunggahnya manual ke GitHub.")
                     
                     df_hasil = pd.DataFrame(list_proses)[['Kapanewon', 'CH', 'HTH', 'Status_EWS', 'Risiko_Pertanian']]
                     st.dataframe(df_hasil, use_container_width=True)
 
             except Exception as import_err:
                 st.error(f"❌ Terjadi kesalahan saat memproses file Excel: {import_err}")
+
+        # Tombol Download File Master Excel Terbaru (Cadangan & Unduh ke Laptop)
+        st.markdown("---")
+        st.markdown("#### 💾 3. Unduh Database Master Terbaru")
+        if os.path.exists(EXCEL_PATH):
+            with open(EXCEL_PATH, "rb") as file_master_dl:
+                st.download_button(
+                    label="📥 Download File MASTER_EWS_SLEMAN.xlsx Terbaru",
+                    data=file_master_dl,
+                    file_name="MASTER_EWS_SLEMAN.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                )
+
 except Exception as e:
     st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
-    label="📥 Download File Master Excel Terbaru",
-    data=open("MASTER_EWS_SLEMAN.xlsx", "rb"),
-    file_name="MASTER_EWS_SLEMAN.xlsx",
-    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-)
