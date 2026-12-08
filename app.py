@@ -447,3 +447,10 @@ try:
 
 except Exception as e:
     st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
+    with open("MASTER_EWS_SLEMAN.xlsx", "rb") as file_excel:
+    st.download_button(
+        label="📥 Download File Master Excel Terbaru",
+        data=file_excel,
+        file_name="MASTER_EWS_SLEMAN.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
