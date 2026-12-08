@@ -15,7 +15,7 @@ except ImportError:
     HAS_PYGITHUB = False
 
 st.set_page_config(
-    page_title="SIKERTANI - Sistem Informasi Peringatan Dini Kekeringan Pertanian Berbasis Iklim",
+    page_title="SIKERIS - Sistem Informasi Kekeringan Risiko Pertanian",
     page_icon="🌾",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -36,7 +36,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 EXCEL_PATH = 'MASTER_EWS_SLEMAN.xlsx'
-REPO_NAME = 'ardhiharun/sikertani-sleman'
+REPO_NAME = 'ardhiharun/sikertani-sleman' # Tetap sesuai nama link GitHub Anda
 BRANCH_NAME = 'main'
 
 def sync_excel_to_github(file_path, commit_message):
@@ -87,7 +87,7 @@ try:
     elif os.path.exists('Adobe Express 2026-09-03 09.57.16.jpg'):
         st.sidebar.image('Adobe Express 2026-09-03 09.57.16.jpg', use_container_width=True)
     
-    st.sidebar.markdown("<h2 style='text-align: center; color: #1F4E78;'>EWS KEKERINGAN SLEMAN</h2>", unsafe_allow_html=True)
+    st.sidebar.markdown("<h2 style='text-align: center; color: #1F4E78;'>SIKERIS SLEMAN</h2>", unsafe_allow_html=True)
     st.sidebar.markdown("---")
     
     mode_aplikasi = st.sidebar.radio(
@@ -129,9 +129,9 @@ try:
 
         data_aktif = df_master[(df_master['Tahun'] == tahun_pilihan) & (df_master['Bulan'] == bulan_pilihan)].copy()
 
-        st.title("🌾🌤️ SIKERTANI - Sistem Informasi Peringatan Dini Kekeringan Pertanian Berbasis Iklim")
+        st.title("🌾🌤️ SIKERIS - Sistem Informasi Kekeringan Risiko Pertanian")
         st.markdown(f"**Kabupaten Sleman | Monitoring Operasional Periode: Bulan {bulan_pilihan} - Tahun {tahun_pilihan}**")
-        st.caption("Sistem Peringatan Dini Berbasis Data-Driven Klimatologi, Fixed Effects Logit, dan Machine Learning")
+        st.caption("Sistem Peringatan Dini Berbasis Impact-Based Forecast (IBF), Klimatologi, dan Ekonometrika Panel")
         st.markdown("---")
 
         if data_aktif.empty:
@@ -222,7 +222,7 @@ try:
         )
 
         fig.update_layout(
-            title=f"Dinamika Klimatologi & Resiko Kekeringan di Kapanewon {kap_pilihan} ({tahun_awal}–{tahun_akhir})",
+            title=f"Dinamika Klimatologi & Risiko Kekeringan di Kapanewon {kap_pilihan} ({tahun_awal}–{tahun_akhir})",
             xaxis_title="Periode Pengamatan (Bulan - Tahun)",
             yaxis_title="Nilai Indikator",
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
@@ -236,7 +236,7 @@ try:
     # MODE 2: SIMULASI REAL-TIME EWS (DENGAN PREDIKSI CH 3 BULAN & LUAS TANAM)
     # -----------------------------------------------------------------------------
     elif mode_aplikasi == "🔮 Simulasi Real-Time (EWS & Prediksi 3 Bulan)":
-        st.title("🔮 Modul Simulasi Real-Time EWS & Decision Support System (DSS)")
+        st.title("🔮 Modul Simulasi Real-Time SIKERIS & Decision Support System (DSS)")
         st.markdown("Gunakan modul ini untuk mensimulasikan peringatan dini kekeringan dan proyeksi dampak produksi berdasarkan kondisi HTH saat ini, prediksi curah hujan 3 bulan ke depan, serta estimasi luas tanam:")
         st.markdown("---")
 
@@ -277,7 +277,7 @@ try:
                 ch_m3 = st.number_input("Curah Hujan (B+3) mm:", min_value=0.0, max_value=2000.0, value=180.2, step=0.1, format="%.1f")
 
             st.markdown("---")
-            btn_simulasi = st.form_submit_button("🚀 Jalankan Decision Engine EWS & Kalkulasi Produksi")
+            btn_simulasi = st.form_submit_button("🚀 Jalankan Decision Engine SIKERIS & Kalkulasi Produksi")
 
         if btn_simulasi:
             st.markdown("---")
@@ -478,7 +478,7 @@ try:
                     with st.spinner("Menyinkronkan database ke GitHub..."):
                         sukses_gh, pesan_gh = sync_excel_to_github(
                             EXCEL_PATH, 
-                            f"Update data hujan Bulan {imp_bulan}/{imp_tahun} via Web SIKERTANI"
+                            f"Update data hujan Bulan {imp_bulan}/{imp_tahun} via Web SIKERIS"
                         )
                     if sukses_gh:
                         st.info(f"☁️ {pesan_gh}")
