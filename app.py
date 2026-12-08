@@ -446,7 +446,6 @@ try:
                 st.error(f"❌ Terjadi kesalahan saat memproses file Excel: {import_err}")
 except Exception as e:
     st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
-   st.download_button(
     label="📥 Download File Master Excel Terbaru",
     data=open("MASTER_EWS_SLEMAN.xlsx", "rb"),
     file_name="MASTER_EWS_SLEMAN.xlsx",
